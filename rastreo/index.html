@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="robots" content="noindex"><meta name="referrer" content="strict-origin-when-cross-origin"><title>Sigue tu pedido (demostración)</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"><link rel="stylesheet" href="tracking.css"></head><body>
+<section id="vista">
+        <div id="mapa"></div>
+
+        <div class="barra-superior">
+            <div class="chip">
+                <img id="logo" src="" alt="">
+                <span id="marca"></span>
+            </div>
+            <div class="espacio"></div>
+            <div class="chip guia"><span>N.° <b>DEMO-000123</b></span></div>
+            <button id="btnActualizar" class="btn-redondo" aria-label="Actualizar ubicación"><i class="fas fa-sync-alt"></i></button>
+            <button id="btnCentrar" class="btn-redondo oculto" aria-label="Centrar mapa"><i class="fas fa-crosshairs"></i></button>
+        </div>
+
+        <div id="hoja" class="hoja">
+            <div id="agarre" class="agarre" role="button" aria-label="Subir o bajar el panel"></div>
+            <div class="hoja-scroll">
+                <div class="estado-fila">
+                    <div id="estIcono" class="estado-icono"><i class="fas fa-hourglass-half"></i></div>
+                    <div class="estado-texto">
+                        <h2 id="estTitulo">Cargando…</h2>
+                        <p id="estDetalle"></p>
+                    </div>
+                </div>
+
+                <div id="llegada" class="llegada oculto">
+                    <div><small id="llegadaEtiqueta">Llega a las</small><b id="llegadaHora">--:--</b></div>
+                    <div class="faltan"><span id="llegadaMin"></span><span id="llegadaPara"></span></div>
+                </div>
+
+                <div id="progreso" class="progreso"></div>
+
+                <div id="bloqueUbicar" class="ubicar oculto">
+                    <div id="ubOpciones" class="pila">
+                        <button type="button" id="ubGps" class="btn-pri"><i class="fas fa-location-arrow"></i> Usar mi ubicación</button>
+                        <button type="button" id="ubMapa" class="btn-sec"><i class="fas fa-map-marked-alt"></i> Marcar en el mapa</button>
+                        <button type="button" id="ubLink" class="btn-sec"><i class="fas fa-link"></i> Pegar un link de Google Maps</button>
+                        <button type="button" id="ubSalir" class="btn-sec oculto">Cancelar</button>
+                    </div>
+                    <div id="ubPegar" class="pila oculto">
+                        <input type="url" id="ubUrl" class="campo" inputmode="url" autocomplete="off" placeholder="https://maps.app.goo.gl/...">
+                        <button type="button" id="ubUsarLink" class="btn-pri">Usar este link</button>
+                        <button type="button" class="btn-sec ub-volver">Cancelar</button>
+                    </div>
+                    <div id="ubPunto" class="pila oculto">
+                        <small id="ubTexto"></small>
+                        <button type="button" id="ubGuardar" class="btn-pri" disabled>Guardar este punto</button>
+                        <button type="button" class="btn-sec ub-volver">Cancelar</button>
+                    </div>
+                    <div id="ubError" class="cal-error" role="alert"></div>
+                </div>
+
+                <div id="bandaVivo" class="banda-vivo sin"><span class="luz"></span><span id="bandaTexto">Conectando…</span></div>
+
+                <div id="tarjetaChofer" class="tarjeta-chofer oculto">
+                    <div id="chAvatar" class="avatar">M</div>
+                    <div class="chofer-datos"><small>Motorizado</small><b id="chNombre">—</b></div>
+                    <div id="chAcciones" class="acciones"></div>
+                </div>
+
+                <a id="btnContacto" class="btn-contacto oculto" href="#" target="_blank" rel="noopener"><i class="fab fa-whatsapp"></i> <span id="btnContactoTexto">Escribir a el courier por WhatsApp</span></a>
+
+                <div id="puntoPropio" class="punto-propio oculto">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <div><small id="puntoEtiqueta">Tu punto</small><span id="puntoTexto"></span></div>
+                </div>
+
+                <div id="bloqueCambiar" class="pila cambiar oculto">
+                    <button type="button" id="btnCambiar" class="btn-sec"><i class="fas fa-map-marked-alt"></i> Cambiar mi ubicación</button>
+                    <small id="cambiarTexto"></small>
+                </div>
+
+                <div id="bloqueCalif" class="calif oculto"></div>
+            </div>
+        </div>
+    </section>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+// Servidor simulado: responde lo mismo que la API, con datos ficticios.
+(function(){
+var P=[[-77.027639,-12.105745],[-77.02762,-12.105875],[-77.027575,-12.106084],[-77.02755,-12.106172],[-77.027523,-12.106268],[-77.027441,-12.106396],[-77.027403,-12.106498],[-77.027356,-12.106609],[-77.027307,-12.106696],[-77.027241,-12.106771],[-77.026773,-12.107827],[-77.026679,-12.108129],[-77.026571,-12.108399],[-77.026534,-12.108639],[-77.026482,-12.109063],[-77.026429,-12.109499],[-77.026142,-12.112063],[-77.026097,-12.11274],[-77.026101,-12.113472],[-77.026127,-12.113897],[-77.026284,-12.11641],[-77.026313,-12.11686],[-77.026318,-12.117159],[-77.026305,-12.117418],[-77.026277,-12.117697],[-77.026194,-12.118194],[-77.026066,-12.118854],[-77.025947,-12.119432],[-77.025926,-12.119722],[-77.025914,-12.119807],[-77.025887,-12.11992],[-77.025848,-12.120042],[-77.025688,-12.120463],[-77.025552,-12.12082],[-77.025469,-12.121045],[-77.025432,-12.12116],[-77.025405,-12.121276],[-77.025379,-12.1214],[-77.02536,-12.121502],[-77.025348,-12.1216],[-77.02533,-12.121666],[-77.025298,-12.121755],[-77.025259,-12.12189],[-77.025223,-12.122015],[-77.025209,-12.122075],[-77.02517,-12.122078],[-77.024771,-12.122087],[-77.024722,-12.122088],[-77.024666,-12.122077],[-77.024543,-12.12205],[-77.02389,-12.121899],[-77.022997,-12.121692],[-77.022205,-12.121497],[-77.022166,-12.121542],[-77.022119,-12.121584],[-77.022049,-12.121636],[-77.021845,-12.121784],[-77.021429,-12.122063],[-77.021253,-12.122182],[-77.021065,-12.122307],[-77.020966,-12.122354],[-77.020838,-12.122394],[-77.020673,-12.122409],[-77.020636,-12.122411],[-77.02058,-12.122416],[-77.020411,-12.122425],[-77.020318,-12.122292],[-77.020388,-12.122138],[-77.020413,-12.12209],[-77.020476,-12.121971],[-77.020533,-12.121873],[-77.020638,-12.12175],[-77.020867,-12.121595],[-77.021344,-12.121277]],S=[0];P.slice(1).forEach(function(p,i){var a=P[i];S.push(S[i]+Math.hypot(p[0]-a[0],p[1]-a[1]))});var N=S[S.length-1],t0=Date.now(),nota=null,fin=P[P.length-1];
+function en(k){var d=N*k,i=1;while(i<S.length-1&&S[i]<d)i++;var f=(d-S[i-1])/(S[i]-S[i-1]||1),a=P[i-1],b=P[i];return{i:i,lng:a[0]+(b[0]-a[0])*f,lat:a[1]+(b[1]-a[1])*f}}
+function estado(){var t=(Date.now()-t0)/1000,s={phase:'unassigned',driver:{name:'Motorizado de ejemplo'},stop:{lat:fin[1],lng:fin[0],address:'Av. de ejemplo 123, Miraflores',label:''},rating:{can_rate:false,stars:nota&&nota.stars,comment:nota&&nota.comment},stops_before:0},k=Math.min(1,Math.max(0,(t-9)/38)),m=Math.max(1,Math.ceil(9*(1-k)));
+if(t>3)s.phase='waiting_turn';if(t>3&&t<=9){m=12;s.zone={name:'San Isidro',lat:-12.0972,lng:-77.0360}}
+if(t>9){s.phase='approaching';s.zone=null;var p=en(k);s.position={lat:p.lat,lng:p.lng,stale:false}}
+if(t>49){s.phase='completed';s.position=null;s.rating.can_rate=!nota}
+if(t>3&&t<=49)s.eta={minutes:m,arrives_at_label:new Date(Date.now()+m*6e4).toTimeString().slice(0,5)};return s}
+function ok(j){return Promise.resolve({ok:true,status:200,json:function(){return Promise.resolve(j)}})}
+window.fetch=function(u,o){if(u==='demo:nota'){nota=JSON.parse(o.body);return ok({})}
+if(/osrm/.test(u)){var q=u.match(/driving\/(-?[\d.]+),(-?[\d.]+)/),k=Math.min(1,Math.max(0,((Date.now()-t0)/1000-9)/38)),p=en(k);return ok({routes:[{geometry:{coordinates:[[+q[1],+q[2]]].concat(P.slice(p.i))}}]})}
+return ok({data:estado()})};
+L.Map.mergeOptions({scrollWheelZoom:false,dragging:!L.Browser.mobile});
+var M=[['Tu Courier','#e60000','#fff1f1','rgba(230,0,0,.22)'],['Andes Express','#1557c0','#edf3fd','rgba(21,87,192,.22)'],['Verde Envíos','#0b7a53','#e9f6f0','rgba(11,122,83,.22)']];
+function marca(i){var m=M[i],r=document.documentElement.style;r.setProperty('--marca',m[1]);r.setProperty('--marca-suave',m[2]);r.setProperty('--marca-halo',m[3]);document.getElementById('marca').textContent=m[0];document.getElementById('logo').src='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="'+m[1]+'"/><path d="M32 14c-7 0-12 5.2-12 11.8C20 35 32 50 32 50s12-15 12-24.200C44 19.200 39 14 32 14zm0 16.500a4.700 4.700 0 1 1 0-9.400 4.700 4.700 0 0 1 0 9.400z" fill="#fff"/></svg>');document.querySelectorAll('.leaflet-overlay-pane path').forEach(function(p){p.setAttribute('stroke',m[1])})}
+marca(+location.hash.slice(1)||0);window.addEventListener('message',function(e){if(e.source===parent&&e.data&&e.data.marca in M)marca(e.data.marca)});
+window.TRACKING={stateUrl:'demo:estado',audience:'client',pollMs:1500,ratingUrl:'demo:nota',locationUrl:'demo:',resolveLinkUrl:'demo:',brand:'el courier'};
+})();
+</script><script src="tracking.js"></script></body></html>
